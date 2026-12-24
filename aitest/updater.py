@@ -13,9 +13,24 @@ import httpx
 
 from .baseline import DATA_DIR, USER_DIR, reload_data
 
-DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/Peijy1226/ai-agent-fingerprint/main/data/manifest.json"
+DEFAULT_UPDATE_URLS = [
+    "https://cdn.jsdelivr.net/gh/Peijy1226/ai-agent-fingerprint@main/data/manifest.json",
+    "https://raw.githubusercontent.com/Peijy1226/ai-agent-fingerprint/main/data/manifest.json",
+    "https://ghproxy.net/https://raw.githubusercontent.com/Peijy1226/ai-agent-fingerprint/main/data/manifest.json",
+]
+DEFAULT_UPDATE_URL = DEFAULT_UPDATE_URLS[0]
 LOG_FILE = USER_DIR / "update_log.json"
 BACKUP_DIR = USER_DIR / "backup"
+
+
+def _sources(url: str = "") -> List[str]:
+    out: List[str] = []
+    if url:
+        out.append(url)
+    for u in DEFAULT_UPDATE_URLS:
+        if u not in out:
+            out.append(u)
+    return out
 
 REQUIRED_KEYS = {
     "models.json": ["models", "families"],
@@ -106,10 +121,10 @@ def _fetch(url: str, timeout: float = 8.0) -> Optional[bytes]:
 
 
 def check_update(url: str = "") -> Dict[str, Any]:
-    url = url or DEFAULT_UPDATE_URL
     local = local_manifest()
     out = {
-        "url": url,
+        "url": "",
+        "tried": [],
         "local_version": local.get("version"),
         "local_updated_at": local.get("updated_at"),
         "remote_version": None,
@@ -117,15 +132,21 @@ def check_update(url: str = "") -> Dict[str, Any]:
         "ok": False,
         "error": "",
     }
-    raw = _fetch(url)
-    if raw is None:
-        out["error"] = "无法访问更新源（离线或地址无效）"
-        _log({"action": "check", "ok": False, "url": url})
-        return out
-    try:
-        remote = json.loads(raw.decode("utf-8"))
-    except Exception as e:
-        out["error"] = f"清单解析失败：{e}"
+    remote = None
+    for src in _sources(url):
+        raw = _fetch(src)
+        out["tried"].append({"url": src, "ok": raw is not None})
+        if raw is None:
+            continue
+        try:
+            remote = json.loads(raw.decode("utf-8"))
+            out["url"] = src
+            break
+        except Exception as e:
+            out["error"] = f"清单解析失败（{src}）：{e}"
+    if remote is None:
+        out["error"] = out["error"] or "无法访问任何更新源（离线或地址无效）"
+        _log({"action": "check", "ok": False, "tried": out["tried"]})
         return out
     out["remote_version"] = remote.get("version")
     out["remote_updated_at"] = remote.get("updated_at")
@@ -136,20 +157,20 @@ def check_update(url: str = "") -> Dict[str, Any]:
     out["changed"] = changed
     out["ok"] = True
     out["has_update"] = bool(changed) or (remote.get("version") != local.get("version"))
-    _log({"action": "check", "ok": True, "remote_version": out["remote_version"], "changed": changed})
+    _log({"action": "check", "ok": True, "source": out["url"], "remote_version": out["remote_version"], "changed": changed})
     return out
 
 
 def apply_update(url: str = "", force: bool = False) -> Dict[str, Any]:
-    url = url or DEFAULT_UPDATE_URL
     chk = check_update(url)
     if not chk["ok"]:
         return {"ok": False, "error": chk["error"], "check": chk}
     if not chk["changed"] and not force:
         return {"ok": True, "updated": [], "message": "已是最新", "check": chk}
 
-    base = url.rsplit("/", 1)[0] + "/"
-    raw = _fetch(url)
+    src = chk["url"]
+    base = src.rsplit("/", 1)[0] + "/"
+    raw = _fetch(src)
     remote = json.loads(raw.decode("utf-8")) if raw else {}
     names = chk["changed"] or list(remote.get("files", {}).keys())
 
