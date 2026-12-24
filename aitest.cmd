@@ -1,6 +1,8 @@
 @echo off
-REM AI Agent 测试 · 启动器（优先使用 D:\PyThon）
+REM AI Agent Fingerprint Tester launcher
 setlocal
+chcp 65001 >nul
+set "PYTHONIOENCODING=utf-8"
 set "HERE=%~dp0"
 set "PY=D:\PyThon\python.exe"
 if not exist "%PY%" set "PY=python"

@@ -70,6 +70,11 @@ def _run_code(code: str, func: str, cases: List[dict], timeout: float = 20.0) ->
         return False, f"执行失败：{type(e).__name__}: {e}"
     out = (p.stdout or "") + (p.stderr or "")
     marker = out.find("__RESULT__")
+    try:
+        path.unlink()
+        path.parent.rmdir()
+    except Exception:
+        pass
     if marker < 0:
         return False, ("无结果输出：" + out.strip().replace("\n", " ")[:120]) or "无输出"
     try:

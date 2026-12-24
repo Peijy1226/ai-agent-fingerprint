@@ -81,6 +81,12 @@ def compute_manifest() -> Dict[str, Any]:
 def write_manifest() -> Path:
     m = compute_manifest()
     p = DATA_DIR / "manifest.json"
+    try:
+        old = json.loads(p.read_text(encoding="utf-8"))
+        if old.get("files") == m["files"] and old.get("version") == m["version"]:
+            return p  # 内容没变就不改时间戳，避免无意义的仓库改动
+    except Exception:
+        pass
     p.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
     return p
 
