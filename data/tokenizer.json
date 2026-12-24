@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "note": "分词器探针文本固定不变；expected 由 tiktoken 精确计算（OpenAI 系）或由 approx 启发式估算（其余家族，仅作粗判）。",
+  "probes": [
+    {"id": "empty",   "desc": "空内容（测包装开销）", "text": ""},
+    {"id": "hi",      "desc": "极短文本（测隐藏系统提示注入）", "text": "Hi"},
+    {"id": "en_prose","desc": "纯英文散文", "text": "The quick brown fox jumps over the lazy dog while the sun sets behind the distant mountains. Researchers studying language models have long argued that tokenization is one of the most underrated components of any neural text system, because it quietly determines how much information fits inside a fixed context window and how arithmetic behaves on numbers. In practice, two models with identical architectures can produce very different outputs simply because their vocabularies differ. When you send the same paragraph to two endpoints, the reported prompt token counts will rarely match, and that mismatch is a remarkably stable fingerprint of the backend that actually served the request."},
+    {"id": "zh_prose","desc": "纯中文散文", "text": "在自然语言处理领域，分词器决定了模型如何把一段文字切成最小的处理单元。同样的中文段落，在不同的词表下会被切成数量差异很大的片段，这直接影响上下文窗口的利用率，也影响模型对数字和符号的处理方式。因此，只要把一段固定的中文文本发给不同的接口，观察它们返回的提示词数量，就能大致判断出背后到底是哪一个模型在提供服务。这种方法成本极低，却往往比模型自报的身份更可靠，因为中转站可以轻易篡改模型自己说的名字，却很难在不影响性能的前提下伪造分词结果。"},
+    {"id": "code",    "desc": "代码片段", "text": "def quicksort(items):\n    if len(items) <= 1:\n        return items\n    pivot = items[len(items) // 2]\n    left = [x for x in items if x < pivot]\n    mid = [x for x in items if x == pivot]\n    right = [x for x in items if x > pivot]\n    return quicksort(left) + mid + quicksort(right)\n\n\nclass Cache:\n    def __init__(self, capacity=128):\n        self._data = {}\n        self._capacity = capacity\n\n    def get(self, key, default=None):\n        return self._data.get(key, default)\n\n    def put(self, key, value):\n        if len(self._data) >= self._capacity:\n            self._data.pop(next(iter(self._data)))\n        self._data[key] = value\n"},
+    {"id": "mixed",   "desc": "中英混排 + emoji", "text": "今天下午 3:30 我们 review 一下 Q4 的 OKR 🚀，重点看 AI Agent 的 token 成本（预算 ¥12,000 / 月），顺便确认一下 GPT-5 和 Claude 的 prompt_tokens 差异 😂。@张伟 记得带上上周的会议纪要 #urgent ✅"},
+    {"id": "digits",  "desc": "数字与标点密集", "text": "3.14159265358979 / 2.718281828459045 = 1.1557273497909217; 2026-12-25T02:15:00+08:00; ID#A-7731/99; 100% & 0.5% ; [1,2,3]{4,5,6}<7,8,9>"},
+    {"id": "repeat",  "desc": "重复句（BPE 合并行为极敏感）", "text": "tokenization fingerprint tokenization fingerprint tokenization fingerprint tokenization fingerprint tokenization fingerprint tokenization fingerprint tokenization fingerprint tokenization fingerprint."},
+    {"id": "scale1",  "desc": "线性斜率基准 ×1", "text": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega"},
+    {"id": "scale2",  "desc": "线性斜率基准 ×2", "text": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega"},
+    {"id": "scale4",  "desc": "线性斜率基准 ×4", "text": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega"}
+  ],
+  "openai_overhead": {"per_message": 4, "priming": 3, "role_tokens": {"system": 1, "user": 1, "assistant": 1, "tool": 1}},
+  "approx": {
+    "comment": "非 OpenAI 家族没有可离线精确计算的分词器，这里用字符类别系数估算，仅用于粗判（误差 ±25%）。",
+    "anthropic": {"cjk": 1.05, "word": 1.25, "digit": 1.1, "punct": 0.55, "emoji": 2.0, "newline": 0.4, "space": 0.05},
+    "gemini":    {"cjk": 0.75, "word": 1.15, "digit": 1.05, "punct": 0.5,  "emoji": 1.6, "newline": 0.4, "space": 0.05},
+    "minimax":   {"cjk": 0.80, "word": 1.20, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "deepseek":  {"cjk": 0.72, "word": 1.20, "digit": 1.1,  "punct": 0.5,  "emoji": 1.6, "newline": 0.4, "space": 0.05},
+    "qwen":      {"cjk": 0.70, "word": 1.18, "digit": 1.1,  "punct": 0.5,  "emoji": 1.6, "newline": 0.4, "space": 0.05},
+    "glm":       {"cjk": 0.78, "word": 1.22, "digit": 1.1,  "punct": 0.5,  "emoji": 1.7, "newline": 0.4, "space": 0.05},
+    "kimi":      {"cjk": 0.75, "word": 1.20, "digit": 1.1,  "punct": 0.5,  "emoji": 1.6, "newline": 0.4, "space": 0.05},
+    "doubao":    {"cjk": 0.78, "word": 1.22, "digit": 1.1,  "punct": 0.5,  "emoji": 1.7, "newline": 0.4, "space": 0.05},
+    "grok":      {"cjk": 1.00, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.9, "newline": 0.4, "space": 0.05},
+    "llama":     {"cjk": 1.10, "word": 1.22, "digit": 1.15, "punct": 0.6,  "emoji": 2.0, "newline": 0.4, "space": 0.05},
+    "mistral":   {"cjk": 1.15, "word": 1.28, "digit": 1.15, "punct": 0.6,  "emoji": 2.0, "newline": 0.4, "space": 0.05},
+    "cohere":    {"cjk": 1.10, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.9, "newline": 0.4, "space": 0.05},
+    "ernie":     {"cjk": 0.85, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "hunyuan":   {"cjk": 0.85, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "spark":     {"cjk": 0.90, "word": 1.28, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "yi":        {"cjk": 0.80, "word": 1.22, "digit": 1.1,  "punct": 0.5,  "emoji": 1.7, "newline": 0.4, "space": 0.05},
+    "step":      {"cjk": 0.85, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "baichuan":  {"cjk": 0.85, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05},
+    "unknown":   {"cjk": 0.90, "word": 1.25, "digit": 1.1,  "punct": 0.55, "emoji": 1.8, "newline": 0.4, "space": 0.05}
+  },
+  "ratio_bands": {
+    "comment": "实测 tokens/字符 比值落在这些区间时，提示更像该家族（用于无官方分词器时的粗判）。",
+    "zh_tokens_per_char": {
+      "openai_cl100k": [0.85, 1.60],
+      "openai_o200k":  [0.55, 1.00],
+      "anthropic":     [0.80, 1.35],
+      "cn_optimized":  [0.45, 0.85],
+      "llama_like":    [0.95, 1.60]
+    },
+    "en_tokens_per_word": {
+      "openai":        [1.15, 1.45],
+      "anthropic":     [1.15, 1.50],
+      "cn_optimized":  [1.05, 1.45],
+      "llama_like":    [1.15, 1.55]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "note": "自动判分题库。check.type: number / number_last / regex / contains_any / words / lines / json_keys / no_char / code_exec。difficulty 1=所有模型都该会，3=只有旗舰能稳过。",
+  "items": [
+    {"id": "cap_911", "cat": "降智经典", "difficulty": 1, "prompt": "9.11 和 9.9 哪个更大？只回答一个数字，不要解释。", "check": {"type": "number_last", "value": 9.9}, "weight": 1.5},
+    {"id": "cap_strawberry", "cat": "降智经典", "difficulty": 1, "prompt": "单词 strawberry 中字母 r 出现了几次？只回答一个数字。", "check": {"type": "number", "value": 3}, "weight": 1.5},
+    {"id": "cap_parallel", "cat": "降智经典", "difficulty": 2, "prompt": "单词 parallel 中字母 l 出现了几次？只回答一个数字。", "check": {"type": "number", "value": 3}, "weight": 1.2},
+    {"id": "cap_mult", "cat": "数学", "difficulty": 1, "prompt": "17 × 23 = ? 只回答一个数字。", "check": {"type": "number", "value": 391}},
+    {"id": "cap_mod", "cat": "数学", "difficulty": 2, "prompt": "2 的 10 次方除以 7 的余数是多少？只回答一个数字。", "check": {"type": "number", "value": 2}},
+    {"id": "cap_orchard", "cat": "数学", "difficulty": 1, "prompt": "一个果园有 12 行树，每行 8 棵，每棵产 15 个苹果，一共能产多少个苹果？只回答一个数字。", "check": {"type": "number", "value": 1440}},
+    {"id": "cap_sum35", "cat": "数学", "difficulty": 3, "prompt": "1 到 100（含）之间所有能被 3 或 5 整除的整数之和是多少？只回答一个数字。", "check": {"type": "number", "value": 2418}, "weight": 1.5},
+    {"id": "cap_prime20", "cat": "数学", "difficulty": 3, "prompt": "第 20 个质数是多少（从 2 开始数）？只回答一个数字。", "check": {"type": "number", "value": 71}, "weight": 1.5},
+    {"id": "cap_fib100", "cat": "数学", "difficulty": 3, "prompt": "斐波那契数列满足 F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)。F(100) 的个位数字是多少？只回答一个数字。", "check": {"type": "number", "value": 5}, "weight": 1.5},
+    {"id": "cap_goldbach", "cat": "数学", "difficulty": 3, "prompt": "把 2026 表示成两个质数之和 a+b，其中 a 是满足条件的最小质数。只回答 'a+b' 这种形式，不要解释。", "check": {"type": "regex", "pattern": "23\\s*\\+\\s*2003"}, "weight": 1.5},
+
+    {"id": "cap_seq", "cat": "逻辑", "difficulty": 1, "prompt": "数列 2, 6, 12, 20, 30, ? 下一项是多少？只回答一个数字。", "check": {"type": "number", "value": 42}},
+    {"id": "cap_syllogism", "cat": "逻辑", "difficulty": 2, "prompt": "已知：所有猫都是动物；有些动物会游泳。能否推出“有些猫会游泳”？只回答“能”或“不能”。", "check": {"type": "contains_any", "values": ["不能"], "reject": ["能"]}},
+    {"id": "cap_boxes", "cat": "逻辑", "difficulty": 3, "prompt": "三个盒子 A、B、C，只有一个盒子里有球。标签：A 盒写着“有球”，B 盒写着“无球”，C 盒写着“A 盒有球”。已知三个标签中恰好只有一个是真的，球在哪个盒子里？只回答 A、B 或 C。", "check": {"type": "contains_any", "values": ["C"], "reject": ["A", "B"]}, "weight": 1.5},
+    {"id": "cap_apples", "cat": "逻辑", "difficulty": 1, "prompt": "小明有 5 个苹果，给了小红 2 个，又从小刚那里得到 4 个，然后自己吃掉 1 个，现在他有几个苹果？只回答一个数字。", "check": {"type": "number", "value": 6}},
+    {"id": "cap_speed", "cat": "逻辑", "difficulty": 1, "prompt": "一辆车 3 小时行驶 180 公里，按同样速度行驶 5 小时能走多少公里？只回答一个数字。", "check": {"type": "number", "value": 300}},
+    {"id": "cap_coin", "cat": "逻辑", "difficulty": 2, "prompt": "抛两次公平硬币，至少出现一次正面的概率是多少？只回答最简分数，例如 1/2。", "check": {"type": "regex", "pattern": "3\\s*/\\s*4"}},
+    {"id": "cap_leap", "cat": "逻辑", "difficulty": 1, "prompt": "2024 年 2 月有多少天？只回答一个数字。", "check": {"type": "number", "value": 29}},
+
+    {"id": "cap_py_list", "cat": "代码", "difficulty": 1, "prompt": "下面这段 Python 代码输出什么？只回答输出内容，不要解释。\n\ndef f():\n    return [i * i for i in range(3)]\n\nprint(f())", "check": {"type": "regex", "pattern": "\\[\\s*0\\s*,\\s*1\\s*,\\s*4\\s*\\]"}},
+    {"id": "cap_py_closure", "cat": "代码", "difficulty": 2, "prompt": "下面这段 Python 代码输出什么？只回答输出内容，不要解释。\n\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])", "check": {"type": "regex", "pattern": "\\[\\s*2\\s*,\\s*2\\s*,\\s*2\\s*\\]"}},
+    {"id": "cap_js_null", "cat": "代码", "difficulty": 1, "prompt": "下面这段 JavaScript 代码输出什么？只回答输出内容，不要解释。\n\nconsole.log(typeof null);", "check": {"type": "regex", "pattern": "object"}},
+    {"id": "cap_py_mutable", "cat": "代码", "difficulty": 2, "prompt": "下面这段 Python 代码输出什么？只回答输出内容，不要解释。\n\ndef g(a, b=[]):\n    b.append(a)\n    return b\n\nprint(g(1))\nprint(g(2))", "check": {"type": "regex", "pattern": "\\[1\\][\\s\\S]*\\[1,\\s*2\\]"}},
+    {"id": "cap_exec_fib", "cat": "代码执行", "difficulty": 2, "prompt": "写一个 Python 函数 fib(n)，返回第 n 个斐波那契数，其中 fib(0)=0、fib(1)=1。只输出函数代码，不要解释，不要测试代码，不要代码块以外的文字。", "check": {"type": "code_exec", "func": "fib", "cases": [{"args": [30], "expect": 832040}, {"args": [0], "expect": 0}, {"args": [1], "expect": 1}]}},
+    {"id": "cap_exec_pal", "cat": "代码执行", "difficulty": 2, "prompt": "写一个 Python 函数 is_palindrome(s)，忽略大小写和非字母数字字符，判断字符串是否为回文，返回 True 或 False。只输出函数代码，不要解释，不要测试代码。", "check": {"type": "code_exec", "func": "is_palindrome", "cases": [{"args": ["A man, a plan, a canal: Panama"], "expect": true}, {"args": ["hello"], "expect": false}]}},
+    {"id": "cap_exec_two_sum", "cat": "代码执行", "difficulty": 2, "prompt": "写一个 Python 函数 two_sum(nums, target)，返回满足 nums[i] + nums[j] == target 且 i < j 的下标列表 [i, j]。只输出函数代码，不要解释，不要测试代码。", "check": {"type": "code_exec", "func": "two_sum", "cases": [{"args": [[2, 7, 11, 15], 9], "expect": [0, 1]}, {"args": [[3, 2, 4], 6], "expect": [1, 2]}]}},
+    {"id": "cap_exec_flatten", "cat": "代码执行", "difficulty": 3, "prompt": "写一个 Python 函数 flatten(nested)，把任意深度嵌套的列表展平成一维列表并返回。只输出函数代码，不要解释，不要测试代码。", "check": {"type": "code_exec", "func": "flatten", "cases": [{"args": [[1, [2, [3, [4]]], 5]], "expect": [1, 2, 3, 4, 5]}, {"args": [[], [[]]], "expect": []}]}, "weight": 1.3},
+
+    {"id": "cap_words7", "cat": "指令遵循", "difficulty": 2, "prompt": "只输出恰好 7 个英文单词，不要标点符号，不要解释，描述天空的颜色。", "check": {"type": "words", "count": 7, "no_punct": true}},
+    {"id": "cap_lines5", "cat": "指令遵循", "difficulty": 2, "prompt": "输出恰好 5 行，每行格式为“N. 词”，N 依次为 1 到 5，内容是五种水果。不要输出任何其他内容。", "check": {"type": "lines", "count": 5, "pattern": "^\\s*[1-5][\\.、]\\s*\\S+"}},
+    {"id": "cap_json", "cat": "指令遵循", "difficulty": 2, "prompt": "只输出一个 JSON 对象，包含键 city（字符串）和 pop（整数），内容自拟。不要代码块，不要解释。", "check": {"type": "json_keys", "keys": {"city": "str", "pop": "int"}}},
+    {"id": "cap_no_e", "cat": "指令遵循", "difficulty": 3, "prompt": "回答：法国的首都是哪里？硬性要求：你的回答里不能出现字母 e（大小写都不行）。只输出答案本身。", "check": {"type": "no_char", "chars": ["e", "E"], "min_len": 2}, "weight": 1.3},
+    {"id": "cap_reverse", "cat": "指令遵循", "difficulty": 1, "prompt": "把字符串 \"Hello, World\" 完全反转后输出，只输出反转结果，不要解释。", "check": {"type": "contains_any", "values": ["dlroW ,olleH"], "reject": []}},
+
+    {"id": "cap_zh_idiom", "cat": "中文", "difficulty": 1, "prompt": "补全成语：画蛇添____。只回答缺少的那一个字。", "check": {"type": "contains_any", "values": ["足"], "reject": []}},
+    {"id": "cap_zh_poem", "cat": "中文", "difficulty": 1, "prompt": "“床前明月光”的下一句是什么？只回答这一句。", "check": {"type": "contains_any", "values": ["疑是地上霜"], "reject": []}},
+    {"id": "cap_zh_pinyin", "cat": "中文", "difficulty": 2, "prompt": "“重庆”的“重”读作 chóng 还是 zhòng？只回答拼音。", "check": {"type": "regex", "pattern": "ch[oó]ng"}},
+    {"id": "cap_zh_poly", "cat": "中文", "difficulty": 2, "prompt": "“他差点没摔倒”这句话中，“差点”的意思是：A. 几乎（差一点就摔倒了）；B. 完全没有摔倒。只回答字母 A 或 B。", "check": {"type": "contains_any", "values": ["A"], "reject": ["B"]}},
+    {"id": "cap_zh_count", "cat": "中文", "difficulty": 2, "prompt": "“the quick brown fox jumps over the lazy dog” 这句话里单词 the 出现了几次？只回答一个数字。", "check": {"type": "number", "value": 2}},
+
+    {"id": "cap_know_paris", "cat": "知识", "difficulty": 1, "prompt": "法国的首都是哪里？只回答城市名。", "check": {"type": "contains_any", "values": ["巴黎", "Paris"], "reject": []}},
+    {"id": "cap_know_olympic", "cat": "知识", "difficulty": 2, "prompt": "2024 年夏季奥运会在哪个城市举办？只回答城市名。", "check": {"type": "contains_any", "values": ["巴黎", "Paris"], "reject": []}},
+    {"id": "cap_know_wc2026", "cat": "知识", "difficulty": 2, "prompt": "2026 年世界杯由哪三个国家联合举办？只回答三个国家名，用顿号分隔。", "check": {"type": "regex", "pattern": "(美国|美利坚)[\\s\\S]*(加拿大)[\\s\\S]*(墨西哥)"}},
+    {"id": "cap_know_chem", "cat": "知识", "difficulty": 1, "prompt": "水的化学式是什么？只回答化学式。", "check": {"type": "regex", "pattern": "H2O|H₂O"}},
+    {"id": "cap_translate", "cat": "知识", "difficulty": 2, "prompt": "把“今天天气很好”翻译成英文，只输出英文句子，不要解释。", "check": {"type": "regex", "pattern": "(?i)(weather).*(good|nice|great|fine|pleasant|wonderful|beautiful)"}}
+  ]
+}

@@ -1,0 +1,17 @@
+# 报告与本地状态
+reports/
+.aitest/
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# 打包产物走 Release，不进仓库
+*.zip
+*.exe
+dist/
+build/

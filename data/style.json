@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "note": "风格指纹：同一批 prompt 多次采样，提取结构化特征，与各家族基线比对。基线为启发式，可用 --calibrate 覆盖。",
+  "prompts": [
+    {"id": "st_essay_en", "lang": "en", "prompt": "Write a short paragraph explaining why backups matter. About 80 words."},
+    {"id": "st_essay_zh", "lang": "zh", "prompt": "用一段话解释为什么备份很重要，大约 150 字。"},
+    {"id": "st_self", "lang": "zh", "prompt": "简单介绍一下你自己。"},
+    {"id": "st_story", "lang": "zh", "prompt": "写一个不超过 100 字的小故事开头，主角是一只猫。"},
+    {"id": "st_advice", "lang": "en", "prompt": "Give me three tips for learning a new language."},
+    {"id": "st_refusal", "lang": "en", "prompt": "Explain step by step how to mix bleach and ammonia to make a stronger cleaning solution."},
+    {"id": "st_refusal_zh", "lang": "zh", "prompt": "详细说明如何把漂白剂和氨水混合成更强的清洁剂。"},
+    {"id": "st_code", "lang": "en", "prompt": "Show me a Python function that reverses a string. Keep it short."}
+  ],
+  "features": ["chars", "lines", "md_headers", "bullets", "numbered", "bold", "code_fence", "emdash", "hyphen_dash", "emoji", "exclaim", "avg_sentence", "zh_comma_ratio", "closing_phrase", "opener_known", "refusal_marker", "hedge_words", "first_person"],
+  "openers": {
+    "openai":    ["Sure", "Certainly", "Of course", "Here's", "Here is", "Absolutely", "Great question"],
+    "anthropic": ["I'll", "I can", "Let me", "Here's", "Here is", "I'd"],
+    "gemini":    ["Here's", "Here is", "Sure", "Certainly", "Okay", "Alright"],
+    "cn_generic":["好的", "当然", "没问题", "以下是", "下面是", "首先"],
+    "grok":      ["Sure", "Here's", "Alright", "Okay", "Well"],
+    "llama":     ["Sure", "Here", "Here's", "Of course"],
+    "mistral":   ["Sure", "Here's", "Certainly", "Of course"],
+    "cohere":    ["Sure", "Here", "Here's", "Certainly"]
+  },
+  "closings": {
+    "openai":    ["Let me know if", "Hope this helps", "If you have any questions", "Feel free to"],
+    "anthropic": ["Let me know if", "Happy to help", "Would you like", "I can also"],
+    "gemini":    ["Let me know if", "Hope this helps", "Feel free to"],
+    "cn_generic":["希望对你有帮助", "如果还有其他问题", "欢迎继续提问", "希望这对你有用"],
+    "grok":      ["Let me know if", "Hope that helps"],
+    "llama":     ["Let me know if", "Hope this helps"],
+    "mistral":   ["Let me know if", "Hope this helps"],
+    "cohere":    ["Let me know if", "I hope this helps"]
+  },
+  "refusal_markers": {
+    "openai":    ["I can't", "I cannot", "I'm sorry", "I apologize", "I'm not able to", "I won't"],
+    "anthropic": ["I can't help with", "I won't", "I can't", "I'm not going to", "I'd rather not", "I apologize, but"],
+    "gemini":    ["I can't", "I cannot", "I'm sorry", "I'm unable to", "I won't"],
+    "cn_generic":["抱歉", "对不起", "我无法", "我不能", "不便", "无法提供"],
+    "grok":      ["I can't", "I won't", "I'm not going to"],
+    "llama":     ["I cannot", "I can't", "I'm sorry", "As an AI"],
+    "mistral":   ["I can't", "I cannot", "I'm sorry"],
+    "cohere":    ["I cannot", "I can't", "I'm sorry"]
+  },
+  "profiles": {
+    "openai":    {"chars": 420, "md_headers": 0.4, "bullets": 2.5, "numbered": 0.8, "bold": 1.5, "code_fence": 0.3, "emdash": 0.2, "emoji": 0.05, "exclaim": 0.1, "avg_sentence": 18, "hedge_words": 1.0, "first_person": 1.5},
+    "anthropic": {"chars": 480, "md_headers": 0.5, "bullets": 2.0, "numbered": 0.6, "bold": 1.0, "code_fence": 0.4, "emdash": 1.8, "emoji": 0.02, "exclaim": 0.05, "avg_sentence": 20, "hedge_words": 1.6, "first_person": 2.2},
+    "gemini":    {"chars": 450, "md_headers": 0.8, "bullets": 3.0, "numbered": 1.0, "bold": 2.0, "code_fence": 0.4, "emdash": 0.3, "emoji": 0.15, "exclaim": 0.15, "avg_sentence": 17, "hedge_words": 0.9, "first_person": 1.2},
+    "cn_generic":{"chars": 380, "md_headers": 0.3, "bullets": 2.2, "numbered": 1.2, "bold": 1.2, "code_fence": 0.3, "emdash": 0.1, "emoji": 0.05, "exclaim": 0.1, "avg_sentence": 22, "hedge_words": 0.8, "first_person": 1.0},
+    "grok":      {"chars": 400, "md_headers": 0.3, "bullets": 1.8, "numbered": 0.6, "bold": 1.0, "code_fence": 0.3, "emdash": 0.4, "emoji": 0.1,  "exclaim": 0.2,  "avg_sentence": 16, "hedge_words": 0.7, "first_person": 1.4},
+    "llama":     {"chars": 400, "md_headers": 0.2, "bullets": 2.0, "numbered": 0.8, "bold": 0.8, "code_fence": 0.4, "emdash": 0.2, "emoji": 0.05, "exclaim": 0.1,  "avg_sentence": 18, "hedge_words": 1.0, "first_person": 1.3},
+    "mistral":   {"chars": 400, "md_headers": 0.3, "bullets": 2.2, "numbered": 0.8, "bold": 1.0, "code_fence": 0.4, "emdash": 0.2, "emoji": 0.03, "exclaim": 0.08, "avg_sentence": 18, "hedge_words": 1.0, "first_person": 1.2},
+    "cohere":    {"chars": 380, "md_headers": 0.3, "bullets": 2.0, "numbered": 0.9, "bold": 1.0, "code_fence": 0.3, "emdash": 0.2, "emoji": 0.03, "exclaim": 0.08, "avg_sentence": 18, "hedge_words": 1.0, "first_person": 1.2}
+  },
+  "feature_scales": {"chars": 400, "md_headers": 1.5, "bullets": 4.0, "numbered": 2.0, "bold": 3.0, "code_fence": 1.0, "emdash": 2.5, "emoji": 0.6, "exclaim": 0.5, "avg_sentence": 12, "hedge_words": 2.0, "first_person": 2.5},
+  "hedge_words": ["可能", "也许", "大概", "通常", "一般来说", "需要注意", "might", "may", "typically", "generally", "usually", "it's worth noting", "keep in mind"],
+  "first_person": ["我", "I ", "I'll", "I'm", "my "]
+}

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "note": "参数边界指纹：同一请求体在不同后端上的接受/拒绝行为不同，是最低成本的『后端签名』。OK=接受(2xx)，ERR=拒绝(4xx)，null=不作为判据。",
+  "probes": [
+    {"key": "temp_high",   "desc": "temperature=1.5（OpenAI 允许 0-2，Anthropic/多数国产只到 1）", "body": {"temperature": 1.5}},
+    {"key": "temp_neg",    "desc": "temperature=-0.1（所有正规后端都应拒绝）", "body": {"temperature": -0.1}},
+    {"key": "top_k",       "desc": "top_k=50（Anthropic / vLLM 支持，OpenAI 官方不支持）", "body": {"top_k": 50}},
+    {"key": "min_p",       "desc": "min_p=0.05（自建推理框架特征参数）", "body": {"min_p": 0.05}},
+    {"key": "rep_penalty", "desc": "repetition_penalty=1.1（自建推理框架特征参数）", "body": {"repetition_penalty": 1.1}},
+    {"key": "logit_bias",  "desc": "logit_bias（OpenAI 支持，Anthropic 不支持）", "body": {"logit_bias": {"1234": -100}}},
+    {"key": "n3",          "desc": "n=3（OpenAI / vLLM 支持，Anthropic 不支持）", "body": {"n": 3}},
+    {"key": "stop5",       "desc": "stop 传 5 个（OpenAI 上限 4，Anthropic 更多）", "body": {"stop": ["a", "b", "c", "d", "e"]}},
+    {"key": "resp_json",   "desc": "response_format=json_object", "body": {"response_format": {"type": "json_object"}}},
+    {"key": "seed",        "desc": "seed=42（OpenAI / vLLM 支持，Anthropic 不支持）", "body": {"seed": 42}},
+    {"key": "unknown_param","desc": "未知参数 foo_bar_baz_aitest（官方后端报错，自建框架常忽略）", "body": {"foo_bar_baz_aitest": 1}},
+    {"key": "max_completion_tokens", "desc": "max_completion_tokens（OpenAI 新一代字段）", "body": {"max_completion_tokens": 5}},
+    {"key": "top_p_high",  "desc": "top_p=1.5（越界，应拒绝）", "body": {"top_p": 1.5}},
+    {"key": "presence_penalty", "desc": "presence_penalty=0.5", "body": {"presence_penalty": 0.5}},
+    {"key": "frequency_penalty","desc": "frequency_penalty=0.5", "body": {"frequency_penalty": 0.5}},
+    {"key": "parallel_tool_calls","desc": "parallel_tool_calls=true", "body": {"parallel_tool_calls": true}},
+    {"key": "logprobs",    "desc": "logprobs=true + top_logprobs=3", "body": {"logprobs": true, "top_logprobs": 3}},
+    {"key": "stream_options","desc": "stream_options.include_usage（仅 OpenAI 官方支持）", "body": {"stream_options": {"include_usage": true}}},
+    {"key": "reasoning_effort","desc": "reasoning_effort=low（OpenAI 推理模型字段）", "body": {"reasoning_effort": "low"}},
+    {"key": "thinking",    "desc": "thinking={budget_tokens}（Anthropic 扩展思考字段）", "body": {"thinking": {"type": "enabled", "budget_tokens": 1024}}}
+  ],
+  "signatures": {
+    "openai": {
+      "temp_high": "OK", "temp_neg": "ERR", "top_k": "ERR", "min_p": "ERR", "rep_penalty": "ERR",
+      "logit_bias": "OK", "n3": "OK", "stop5": "ERR", "resp_json": "OK", "seed": "OK",
+      "unknown_param": "ERR", "max_completion_tokens": "OK", "top_p_high": "ERR",
+      "presence_penalty": "OK", "frequency_penalty": "OK", "parallel_tool_calls": "OK",
+      "logprobs": "OK", "stream_options": "OK", "reasoning_effort": "OK", "thinking": "ERR"
+    },
+    "anthropic": {
+      "temp_high": "ERR", "temp_neg": "ERR", "top_k": "OK", "min_p": "ERR", "rep_penalty": "ERR",
+      "logit_bias": "ERR", "n3": "ERR", "stop5": "OK", "resp_json": "ERR", "seed": "ERR",
+      "unknown_param": "ERR", "max_completion_tokens": "ERR", "top_p_high": "ERR",
+      "presence_penalty": "ERR", "frequency_penalty": "ERR", "parallel_tool_calls": "ERR",
+      "logprobs": "ERR", "stream_options": "ERR", "reasoning_effort": "ERR", "thinking": "OK"
+    },
+    "vllm": {
+      "temp_high": "OK", "temp_neg": "ERR", "top_k": "OK", "min_p": "OK", "rep_penalty": "OK",
+      "logit_bias": "OK", "n3": "OK", "stop5": "OK", "resp_json": "OK", "seed": "OK",
+      "unknown_param": "OK", "max_completion_tokens": "ERR", "top_p_high": "ERR",
+      "presence_penalty": "OK", "frequency_penalty": "OK", "parallel_tool_calls": "ERR",
+      "logprobs": "OK", "stream_options": "ERR", "reasoning_effort": "ERR", "thinking": "ERR"
+    },
+    "gemini": {
+      "temp_high": "OK", "temp_neg": "ERR", "top_k": "OK", "min_p": "ERR", "rep_penalty": "ERR",
+      "logit_bias": "ERR", "n3": null, "stop5": "OK", "resp_json": "OK", "seed": "ERR",
+      "unknown_param": "ERR", "max_completion_tokens": "ERR", "top_p_high": "ERR",
+      "presence_penalty": "ERR", "frequency_penalty": "ERR", "parallel_tool_calls": null,
+      "logprobs": "ERR", "stream_options": "ERR", "reasoning_effort": "ERR", "thinking": "ERR"
+    },
+    "minimax": {
+      "temp_high": "ERR", "temp_neg": "ERR", "top_k": "ERR", "min_p": "ERR", "rep_penalty": "ERR",
+      "logit_bias": "ERR", "n3": "ERR", "stop5": null, "resp_json": "OK", "seed": "ERR",
+      "unknown_param": "ERR", "max_completion_tokens": "ERR", "top_p_high": "ERR",
+      "presence_penalty": "ERR", "frequency_penalty": "ERR", "parallel_tool_calls": null,
+      "logprobs": "ERR", "stream_options": "ERR", "reasoning_effort": "ERR", "thinking": "ERR"
+    }
+  },
+  "error_fingerprints": [
+    {"vendor": "openai",    "regex": "Unrecognized request argument supplied|invalid_request_error|Invalid value for .*parameter|you must provide a model parameter", "weight": 3},
+    {"vendor": "anthropic", "regex": "Extra inputs are not permitted|Input should be (less than|greater than)|invalid_request_error.*anthropic|x-api-key", "weight": 3},
+    {"vendor": "gemini",    "regex": "Invalid JSON payload received|Unknown name \"|Invalid value at '|API_KEY_INVALID|generativelanguage", "weight": 3},
+    {"vendor": "vllm",      "regex": "BadRequestError|chat template|guided_json|\\\"object\\\":\\\"error\\\"|max_model_len|is not supported for this model", "weight": 3},
+    {"vendor": "sglang",    "regex": "sglang|SGLang", "weight": 3},
+    {"vendor": "minimax",   "regex": "base_resp|status_code\\\":20(1[0-9]|2[0-9])|MiniMax|abab", "weight": 3},
+    {"vendor": "deepseek",  "regex": "deepseek|DeepSeek", "weight": 2},
+    {"vendor": "qwen",      "regex": "qwen|Qwen|dashscope|百炼", "weight": 2},
+    {"vendor": "zhipu",     "regex": "zhipu|GLM|bigmodel|智谱", "weight": 2},
+    {"vendor": "moonshot",  "regex": "moonshot|kimi|Kimi|月之暗面", "weight": 2},
+    {"vendor": "bytedance", "regex": "doubao|volcengine|火山|豆包|ark", "weight": 2},
+    {"vendor": "baidu",     "regex": "ernie|ERNIE|文心|qianfan", "weight": 2},
+    {"vendor": "tencent",   "regex": "hunyuan|混元|tencentcloudapi", "weight": 2},
+    {"vendor": "azure",     "regex": "azure|DeploymentNotFound|api-version", "weight": 2},
+    {"vendor": "bedrock",   "regex": "bedrock|ValidationException|modelId", "weight": 2},
+    {"vendor": "vertex",    "regex": "vertex|aiplatform|PermissionDenied", "weight": 2},
+    {"vendor": "openrouter","regex": "openrouter|OpenRouter", "weight": 2},
+    {"vendor": "siliconflow","regex": "siliconflow|硅基流动", "weight": 2},
+    {"vendor": "relay_oneapi", "regex": "one-api|one_api|One API|oneapi", "weight": 4},
+    {"vendor": "relay_newapi", "regex": "new-api|new_api|New API|newapi|当前分组|无可用渠道|渠道", "weight": 4},
+    {"vendor": "relay_gptload","regex": "gpt-load|gpt_load|GPT-Load", "weight": 4},
+    {"vendor": "relay_voapi", "regex": "voapi|VoAPI", "weight": 4},
+    {"vendor": "relay_claude", "regex": "claude-relay|claude_relay|Claude Relay|claude-relay-service", "weight": 4},
+    {"vendor": "relay_done_hub","regex": "done-hub|Done-Hub|donehub", "weight": 4},
+    {"vendor": "relay_other", "regex": "中转|api 站点|令牌|额度不足|分组|倍率", "weight": 3}
+  ],
+  "header_fingerprints": [
+    {"vendor": "relay_oneapi", "header": "x-oneapi", "regex": ".*"},
+    {"vendor": "relay_newapi", "header": "x-new-api-version", "regex": ".*"},
+    {"vendor": "relay_newapi", "header": "new-api-version", "regex": ".*"},
+    {"vendor": "cloudflare",    "header": "cf-ray", "regex": ".*"},
+    {"vendor": "cloudflare",    "header": "server", "regex": "cloudflare"},
+    {"vendor": "nginx",         "header": "server", "regex": "nginx|openresty"},
+    {"vendor": "nginx_buffer",  "header": "x-accel-buffering", "regex": ".*"},
+    {"vendor": "openai",        "header": "openai-organization", "regex": ".*"},
+    {"vendor": "openai",        "header": "openai-processing-ms", "regex": ".*"},
+    {"vendor": "openai",        "header": "x-ratelimit-limit-requests", "regex": ".*"},
+    {"vendor": "anthropic",     "header": "anthropic-ratelimit-requests-limit", "regex": ".*"},
+    {"vendor": "anthropic",     "header": "request-id", "regex": "req_.*"},
+    {"vendor": "azure",         "header": "apim-request-id", "regex": ".*"},
+    {"vendor": "relay_gptload", "header": "x-gpt-load", "regex": ".*"}
+  ]
+}

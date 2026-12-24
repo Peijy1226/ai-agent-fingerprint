@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "note": "中转站伪装手法库。每条记录：手法、原理、检测模块、覆盖状态。status: covered / partial / uncovered。新增手法只需往这个文件加条目，程序会自动列出未覆盖项。",
+  "techniques": [
+    {"id": "SP-001", "name": "同厂降级换模型", "desc": "标 Opus 实际跑 Sonnet/Haiku，标 GPT-4o 实际跑 4o-mini。行为差异小但可用能力基线 + TPS + 分词器联合判定。", "module": "capability + perf + tokenizer", "status": "covered", "severity": "high", "first_seen": "2024-06"},
+    {"id": "SP-002", "name": "跨厂换模型", "desc": "标 GPT 实际跑 Claude / Llama / 国产模型。分词器 + 参数边界 + 风格三重指纹最容易抓。", "module": "tokenizer + params + style", "status": "covered", "severity": "critical", "first_seen": "2024-03"},
+    {"id": "SP-003", "name": "自建推理框架冒充官方", "desc": "用 vLLM / SGLang 跑开源权重，对外宣称官方模型。top_k / min_p / repetition_penalty 被接受、未知参数被忽略是典型特征。", "module": "params", "status": "covered", "severity": "critical", "first_seen": "2024-05"},
+    {"id": "SP-004", "name": "隐藏系统提示注入", "desc": "中转站在每个请求前注入 system prompt（改身份、改语气、限制回答）。表现为 prompt_tokens 恒定偏大。", "module": "tokenizer + antispoof", "status": "covered", "severity": "medium", "first_seen": "2024-08"},
+    {"id": "SP-005", "name": "缓存复用旧答案", "desc": "相同问题直接返回缓存结果，不真正调用上游。表现为 temperature>0 仍逐字相同、随机 nonce 问题答案不变。", "module": "antispoof", "status": "covered", "severity": "high", "first_seen": "2024-09"},
+    {"id": "SP-006", "name": "上下文窗口截断", "desc": "标 200k 实际只转发前 8k/32k，或直接截断中间内容。", "module": "context", "status": "covered", "severity": "high", "first_seen": "2024-07"},
+    {"id": "SP-007", "name": "usage 计数造假", "desc": "不返回 usage，或按字符数估算 token 数，用于多扣费。", "module": "tokenizer", "status": "covered", "severity": "high", "first_seen": "2024-10"},
+    {"id": "SP-008", "name": "推理强度降级", "desc": "推理模型被降 reasoning effort，或把思考过程替换成极短模板。", "module": "antispoof + capability", "status": "partial", "severity": "high", "first_seen": "2025-02"},
+    {"id": "SP-009", "name": "量化 / 蒸馏权重", "desc": "同一模型家族但用 4bit/8bit 量化或蒸馏版，能力略降、分布略变。缺少官方对照时很难确证。", "module": "capability + params", "status": "partial", "severity": "medium", "first_seen": "2024-11"},
+    {"id": "SP-010", "name": "检测期白名单路由", "desc": "检测到指纹探针（固定题库、参数边界探测）时切回真模型，平时跑假模型。需要长时间多次复测才能抓。", "module": "antispoof + watch", "status": "partial", "severity": "critical", "first_seen": "2025-03"},
+    {"id": "SP-011", "name": "假流式输出", "desc": "一次性拿到完整结果再切成小块 dribble 出来，伪装成流式；或首块包含全部内容。", "module": "perf + antispoof", "status": "covered", "severity": "low", "first_seen": "2024-12"},
+    {"id": "SP-012", "name": "模型名回显造假", "desc": "响应里的 model 字段永远回显用户请求的名字，即使上游是别的模型。", "module": "protocol", "status": "covered", "severity": "medium", "first_seen": "2024-04"},
+    {"id": "SP-013", "name": "身份提示词覆盖", "desc": "注入“你是 GPT-4o”之类的系统提示，让模型自报身份与标称一致。", "module": "identity", "status": "covered", "severity": "low", "first_seen": "2024-04"},
+    {"id": "SP-014", "name": "工具调用降级 / 冒充", "desc": "声称支持 function calling，实际把工具描述塞进 prompt 让模型输出 JSON 文本冒充 tool_calls，或直接不支持。", "module": "agent", "status": "covered", "severity": "high", "first_seen": "2024-12"},
+    {"id": "SP-015", "name": "上游错误信息泄露 / 屏蔽", "desc": "把上游厂商错误原样透出（暴露真实后端），或统一改成自己的错误格式（掩盖后端）。两种都可作为线索。", "module": "params + protocol", "status": "covered", "severity": "medium", "first_seen": "2024-05"},
+    {"id": "SP-016", "name": "并发限速 / 共享 key 排队", "desc": "多个用户共用一个上游 key，高峰期排队甚至失败。表现为 TTFT 波动大、偶发 429。", "module": "perf + antispoof", "status": "covered", "severity": "medium", "first_seen": "2024-06"},
+    {"id": "SP-017", "name": "多模态能力缺失", "desc": "标称支持视觉，实际拒绝图片输入或直接忽略图片内容。", "module": "protocol", "status": "partial", "severity": "medium", "first_seen": "2025-01"},
+    {"id": "SP-018", "name": "长输出截断 / 提前停止", "desc": "max_tokens 被中转站硬性压低，长文写到一半就 finish_reason=length。", "module": "params", "status": "covered", "severity": "medium", "first_seen": "2024-08"},
+    {"id": "SP-019", "name": "计费倍率虚标", "desc": "按更贵的模型计费但跑便宜模型（与 SP-001/002 叠加）。本工具只做模型真伪，不算钱。", "module": "-", "status": "uncovered", "severity": "medium", "first_seen": "2024-06"},
+    {"id": "SP-020", "name": "日志/隐私侧信道", "desc": "中转站记录并转卖用户 prompt。本工具不涉及。", "module": "-", "status": "uncovered", "severity": "low", "first_seen": "2024-01"}
+  ]
+}

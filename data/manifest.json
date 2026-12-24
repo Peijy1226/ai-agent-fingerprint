@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "spoof_techniques": 20,
+  "updated_at": "2026-12-25T02:54:18+08:00",
+  "files": {
+    "capability_bank.json": {
+      "sha256": "2be2b645c77ecdf69315f79ea16a721b7093cb5f715ad85a1d562113a38142eb",
+      "bytes": 10776
+    },
+    "models.json": {
+      "sha256": "755e8e91412def3488a21fb852d722e34ecaa0bf6aa5ffbf7e80063e69c820ac",
+      "bytes": 24008
+    },
+    "param_matrix.json": {
+      "sha256": "4636ea54d632c144be72bf70397c66d79a9c09ce6db22784c9414c663a6b900d",
+      "bytes": 8886
+    },
+    "spoof_kb.json": {
+      "sha256": "b19c146a129e2055eaded6002e82ffbe48821a42f889671aae60386f1169d249",
+      "bytes": 5719
+    },
+    "style.json": {
+      "sha256": "005be361f353b17854617cc6cb834db1fd4edb6c971b17a80284fb14c29c2a61",
+      "bytes": 5607
+    },
+    "tokenizer.json": {
+      "sha256": "575039a5017b20e4a21b8ec2562acac62f4b5dfff660b85c4e57a8d84e1f6d65",
+      "bytes": 7638
+    }
+  }
+}
